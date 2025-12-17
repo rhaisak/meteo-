@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Meteorología – Nivel Examen</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;margin:0;padding:20px}
+.container{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:18px}
+.options label{display:block;padding:6px;border-radius:4px;cursor:pointer}
+.options input{margin-right:8px}
+.correct{background:#c8f7c5}
+.wrong{background:#f7c5c5}
+.explanation{font-size:0.9em;color:#333;margin-top:6px}
+#final{display:none;text-align:center}
+button{padding:10px 16px;font-size:16px;margin-top:20px;cursor:pointer}
+.score{font-size:18px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Quiz Meteorología Aeronáutica</h1>
+<div id="quiz"></div>
+<button onclick="finishTest()">Finalizar test</button>
+<div id="final">
+<p class="score" id="score"></p>
+<p id="result"></p>
+</div>
+</div>
+<script>
+const questions = [
+{q:"1. La atmósfera estándar ISA define una temperatura al nivel medio del mar de:",o:["a) 10°C","b) 15°C","c) 18°C","d) 0°C"],c:1,e:"ISA fija 15°C al nivel del mar."},
+{q:"2. El gradiente térmico vertical estándar en la troposfera es:",o:["a) −6,5°C/1000 m","b) −1°C/100 m","c) −9,8°C/1000 m","d) Variable"],c:0,e:"Valor ISA en la troposfera."},
+{q:"3. Una atmósfera absolutamente inestable se caracteriza por:",o:["a) Aire frío sobre caliente","b) Aire caliente sobre frío","c) Gradiente menor que adiabático","d) Presencia de inversión"],c:1,e:"Aire caliente debajo favorece ascensos."},
+{q:"4. La humedad relativa expresa:",o:["a) Vapor total","b) Relación vapor real/máximo","c) Presión atmosférica","d) Punto de rocío"],c:1,e:"Es un porcentaje de saturación."},
+{q:"5. El punto de rocío se alcanza cuando:",o:["a) T = 0°C","b) HR = 100%","c) Presión mínima","d) Viento nulo"],c:1,e:"Saturación implica condensación."},
+{q:"6. Un viento geostrófico se produce cuando:",o:["a) Hay fricción","b) Se equilibran gradiente y Coriolis","c) Hay convección","d) El viento cruza isobaras"],c:1,e:"Condición ideal sin fricción."},
+{q:"7. En el hemisferio norte, el viento gira alrededor de una baja presión:",o:["a) Horario y divergente","b) Antihorario y convergente","c) Horario y convergente","d) Antihorario y divergente"],c:1,e:"Bajas: convergen y giran antihorario."},
+{q:"8. Las nubes estratiformes indican generalmente:",o:["a) Inestabilidad","b) Tiempo severo","c) Estabilidad","d) Turbulencia fuerte"],c:2,e:"Estratos = estabilidad."},
+{q:"9. Un cumulonimbo maduro se asocia a:",o:["a) Corrientes ascendentes débiles","b) Precipitación continua","c) Corrientes ascendentes y descendentes","d) Cizalladura nula"],c:2,e:"Fase madura = updraft + downdraft."},
+{q:"10. El frente frío tiene pendiente:",o:["a) Suave","b) Muy inclinada","c) Vertical","d) Variable"],c:1,e:"Pendiente pronunciada."},
+{q:"11. El frente cálido produce normalmente:",o:["a) Chubascos intensos","b) Lluvia continua","c) Tormentas","d) Granizo"],c:1,e:"Ascenso lento del aire cálido."},
+{q:"12. La inversión térmica provoca:",o:["a) Inestabilidad","b) Mejora de visibilidad","c) Estabilidad","d) Convección"],c:2,e:"Bloquea movimientos verticales."},
+{q:"13. El gradiente de presión es mayor cuando:",o:["a) Isobaras separadas","b) Isobaras juntas","c) Presión alta","d) Presión baja"],c:1,e:"Isobaras juntas = viento fuerte."},
+{q:"14. La fuerza de Coriolis depende de:",o:["a) Altitud","b) Latitud y velocidad","c) Presión","d) Temperatura"],c:1,e:"Máxima en polos, nula en ecuador."},
+{q:"15. La tropopausa se caracteriza por:",o:["a) Descenso térmico","b) Temperatura constante","c) Aumento térmico","d) Turbulencia intensa"],c:1,e:"Capa de transición."},
+{q:"16. La cizalladura vertical del viento es peligrosa porque:",o:["a) Reduce sustentación","b) Aumenta consumo","c) Provoca turbulencia","d) Aumenta visibilidad"],c:2,e:"Especialmente en aproximación."},
+{q:"17. El efecto Föhn produce:",o:["a) Aire frío y húmedo","b) Aire cálido y seco","c) Nubes Cb","d) Precipitación"],c:1,e:"Calentamiento adiabático descendente."},
+{q:"18. El QNH indica:",o:["a) Presión real","b) Presión reducida a nivel del mar","c) Presión estándar","d) Presión de aeródromo"],c:1,e:"Usado para altitud AMSL."},
+{q:"19. El QFE indica:",o:["a) Presión estándar","b) Presión a nivel del mar","c) Presión del aeródromo","d) Presión máxima"],c:2,e:"Altímetro marca cero en pista."},
+{q:"20. La niebla de radiación se forma:",o:["a) Con viento fuerte","b) De noche y cielo despejado","c) Con frentes","d) En montaña"],c:1,e:"Enfriamiento nocturno."},
+{q:"21. La niebla de advección requiere:",o:["a) Aire frío","b) Aire cálido sobre superficie fría","c) Cielo despejado","d) Calma total"],c:1,e:"Movimiento horizontal."},
+{q:"22. El hielo transparente se forma:",o:["a) A temperaturas muy bajas","b) En nubes estratiformes","c) Con gotas grandes superenfriadas","d) En aire seco"],c:2,e:"Más peligroso para aeronaves."},
+{q:"23. El hielo opaco es típico de:",o:["a) Cumulonimbos","b) Gotas pequeñas","c) Aire seco","d) Alta temperatura"],c:1,e:"Aspecto blanquecino."},
+{q:"24. La turbulencia CAT se da:",o:["a) En Cb","b) Cerca del suelo","c) En chorro","d) En frentes cálidos"],c:2,e:"Aire claro, difícil detección."},
+{q:"25. El jet stream se localiza cerca de:",o:["a) Superficie","b) Tropopausa","c) Estratosfera alta","d) Inversiones"],c:1,e:"Relacionado con gradiente térmico."},
+{q:"26. Una dorsal es:",o:["a) Baja presión","b) Alta presión alargada","c) Frente frío","d) Zona de tormentas"],c:1,e:"Asociada a estabilidad."},
+{q:"27. Una vaguada favorece:",o:["a) Estabilidad","b) Descensos","c) Ascensos","d) Inversión"],c:2,e:"Asociada a mal tiempo."},
+{q:"28. La presión disminuye con la altitud porque:",o:["a) Menos gravedad","b) Menos masa de aire encima","c) Menos temperatura","d) Más viento"],c:1,e:"Columna de aire menor."},
+{q:"29. La precipitación convectiva se caracteriza por:",o:["a) Continuidad","b) Intensidad variable","c) Larga duración","d) Amplia extensión"],c:1,e:"Chubascos."},
+{q:"30. El viento en superficie cruza isobaras debido a:",o:["a) Coriolis","b) Gradiente","c) Fricción","d) Gravedad"],c:2,e:"Fricción reduce Coriolis."},
+{q:"31. La base de un Cb suele ser:",o:["a) Alta","b) Muy baja","c) Media","d) Variable"],c:3,e:"Depende de humedad."},
+{q:"32. El granizo se forma por:",o:["a) Estratos","b) Corrientes ascendentes fuertes","c) Aire estable","d) Niebla"],c:1,e:"Típico de Cb."},
+{q:"33. El gradiente adiabático seco es:",o:["a) 6,5°C/1000m","b) 9,8°C/1000m","c) 5°C/1000m","d) Variable"],c:1,e:"Constante teórica."},
+{q:"34. El gradiente adiabático saturado es:",o:["a) Mayor que el seco","b) Igual al seco","c) Menor que el seco","d) Constante"],c:2,e:"Depende de humedad."},
+{q:"35. La brisa marina sopla:",o:["a) Noche mar→tierra","b) Día mar→tierra","c) Día tierra→mar","d) Noche tierra→mar"],c:1,e:"Tierra se calienta antes."},
+{q:"36. La brisa terrestre ocurre:",o:["a) De día","b) De noche","c) Al amanecer","d) Al mediodía"],c:1,e:"Proceso inverso."},
+{q:"37. La visibilidad se reduce más por:",o:["a) Lluvia","b) Niebla","c) Nubes altas","d) Viento"],c:1,e:"Suspensión de gotas."},
+{q:"38. El fenómeno windshear es crítico en:",o:["a) Crucero","b) Ascenso/aterrizaje","c) Vuelo alto","d) Planeo"],c:1,e:"Fases críticas."},
+{q:"39. Un anticiclón suele asociarse a:",o:["a) Mal tiempo","b) Ascensos","c) Descensos","d) Tormentas"],c:2,e:"Subsistencia."},
+{q:"40. La presión estándar es:",o:["a) 1000 hPa","b) 1013,25 hPa","c) 1020 hPa","d) 980 hPa"],c:1,e:"Referencia ISA."},
+{q:"41. El aire caliente es:",o:["a) Más denso","b) Menos denso","c) Igual densidad","d) Siempre húmedo"],c:1,e:"Clave para sustentación."},
+{q:"42. Una masa de aire marítima es:",o:["a) Seca","b) Húmeda","c) Fría","d) Estable"],c:1,e:"Origen oceánico."},
+{q:"43. La niebla orográfica se produce por:",o:["a) Enfriamiento radiativo","b) Ascenso forzado","c) Advección","d) Precipitación"],c:1,e:"Relieve."},
+{q:"44. El altímetro indica mayor altitud si:",o:["a) Aumenta presión","b) Disminuye presión","c) Aumenta temperatura","d) Disminuye viento"],c:1,e:"Menor presión = más altitud."},
+{q:"45. La capa de fricción alcanza hasta:",o:["a) 100 m","b) 300 m","c) 1000 m","d) 3000 m"],c:2,e:"Aprox. 1000 m."},
+{q:"46. La convección térmica se intensifica con:",o:["a) Suelo frío","b) Aire estable","c) Fuerte insolación","d) Alta presión"],c:2,e:"Calentamiento del suelo."},
+{q:"47. El viento anabático sopla:",o:["a) Noche montaña→valle","b) Día valle→montaña","c) Día montaña→valle","d) Noche valle→montaña"],c:1,e:"Calentamiento laderas."},
+{q:"48. El viento catabático es:",o:["a) Ascendente","b) Diurno","c) Descendente nocturno","d) Marino"],c:2,e:"Enfriamiento radiativo."},
+{q:"49. La precipitación sólida más peligrosa para motores es:",o:["a) Nieve","b) Granizo","c) Aguanieve","d) Escarcha"],c:1,e:"Daños mecánicos."},
+{q:"50. El factor meteorológico más crítico para la aviación es:",o:["a) Presión","b) Temperatura","c) Visibilidad","d) Humedad"],c:2,e:"Clave en operaciones."}
+];
+
+let score=0;
+let answered=Array(questions.length).fill(false);
+
+const quiz=document.getElementById('quiz');
+questions.forEach((q,i)=>{
+ const div=document.createElement('div');div.className='question';
+ div.innerHTML=`<p><b>${q.q}</b></p>`;
+ const opts=document.createElement('div');opts.className='options';
+ q.o.forEach((opt,j)=>{
+  opts.innerHTML+=`<label><input type='radio' name='q${i}' onclick='answer(${i},${j},this)'>${opt}</label>`;
+ });
+ div.appendChild(opts);
+ div.innerHTML+=`<div class='explanation' id='e${i}'></div>`;
+ quiz.appendChild(div);
+});
+
+function answer(i,j,el){
+ if(answered[i]) return;
+ answered[i]=true;
+ const labels=el.parentNode.parentNode.querySelectorAll('label');
+ labels.forEach((l,k)=>{
+  if(k===questions[i].c) l.classList.add('correct');
+  if(k===j && j!==questions[i].c) l.classList.add('wrong');
+ });
+ if(j===questions[i].c) score+=1; else score-=0.33;
+ document.getElementById('e'+i).innerText=questions[i].e;
+}
+
+function finishTest(){
+ document.getElementById('final').style.display='block';
+ const finalScore=Math.max(0,score).toFixed(2);
+ document.getElementById('score').innerText=`Nota final: ${finalScore} / 50`;
+ document.getElementById('result').innerText=finalScore>=25?"APROBADO":"SUSPENSO";
+}
+</script>
+</body>
+</html>
